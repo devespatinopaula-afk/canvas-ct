@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas CT-Startup Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1F4E79;--blue-m:#2E75B6;--blue-l:#DEEAF1;--blue-xl:#F0F7FF;
+  --green:#375623;--green-l:#EAF3DE;
+  --amber:#854F0B;--amber-l:#FAEEDA;
+  --teal:#0F6E56;--teal-l:#E1F5EE;
+  --purple:#534AB7;--purple-l:#EEEDFE;
+  --gray-dk:#1a1a2e;--gray-md:#404040;--gray-lt:#f8f9fb;
+  --border:#e2e8f0;--shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-lt);min-height:100vh;display:flex;flex-direction:column;align-items:center}
+header{width:100%;background:var(--blue);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:#fff;opacity:.9}
+.header-title{color:#fff;font-size:15px;font-weight:500}
+.header-sub{color:rgba(255,255,255,.6);font-size:12px;margin-top:1px}
+.stage-badge{background:rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;display:none}
+.progress-wrap{width:100%;background:rgba(255,255,255,.1);height:3px}
+.progress-bar{height:3px;background:rgba(255,255,255,.7);width:0%;transition:width .5s ease}
+.component-nav{width:100%;max-width:720px;display:flex;gap:6px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.component-nav::-webkit-scrollbar{display:none}
+.comp-pill{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;border:1.5px solid var(--border);background:white;color:#888;transition:all .2s}
+.comp-pill.active{border-color:var(--blue);color:var(--blue);background:var(--blue-xl)}
+.comp-pill.done{border-color:var(--green);color:var(--green);background:var(--green-l)}
+.comp-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.chat-outer{width:100%;max-width:720px;flex:1;display:flex;flex-direction:column;padding:0 16px 130px}
+.messages{display:flex;flex-direction:column;gap:16px;padding:20px 0}
+.msg{display:flex;gap:10px;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-top:2px}
+.avatar.bot{background:var(--blue);color:white}
+.avatar.user{background:var(--gray-md);color:white;font-size:11px}
+.bubble{max-width:75%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.65;color:var(--gray-md)}
+.msg.bot .bubble{background:white;border:1px solid var(--border);border-top-left-radius:4px;box-shadow:var(--shadow)}
+.msg.user .bubble{background:var(--blue);color:white;border-top-right-radius:4px}
+.summary-bubble{background:white;border:1px solid var(--border);border-radius:16px;border-top-left-radius:4px;padding:16px 20px;font-size:13px;line-height:1.7;box-shadow:var(--shadow);max-width:90%}
+.summary-bubble h3{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--blue-l)}
+.sum-section{margin-bottom:10px}
+.sum-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.sum-section p{color:var(--gray-md);font-size:13px}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:7px 16px;background:var(--blue);color:white;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.copy-btn:hover{background:#163d61}
+.typing{display:flex;gap:4px;align-items:center;padding:8px 4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:#bbb;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.input-bar{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:12px 16px 16px;display:flex;justify-content:center}
+.input-inner{width:100%;max-width:720px;display:flex;flex-direction:column;gap:8px}
+.chat-row{display:flex;gap:8px;align-items:flex-end}
+textarea.chat-input{flex:1;padding:10px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:14px;font-family:'DM Sans',sans-serif;resize:none;outline:none;max-height:120px;line-height:1.5;color:var(--gray-md)}
+textarea.chat-input:focus{border-color:var(--blue-m)}
+.send-btn{width:40px;height:40px;border-radius:50%;background:var(--blue);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.send-btn:hover{background:#163d61}
+.send-btn:disabled{background:#ccc;cursor:not-allowed}
+.send-btn svg{width:16px;height:16px;fill:white}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <div>
+      <div class="header-title">Canvas CT-Startup Coach</div>
+      <div class="header-sub">Modelo de Calidad Total · Lanzadera</div>
+    </div>
+  </div>
+  <div class="stage-badge" id="stage-badge">Estadio: —</div>
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<div class="component-nav">
+  <div class="comp-pill" id="pill-jefe"><span class="comp-dot"></span>El Jefe</div>
+  <div class="comp-pill" id="pill-trabajador"><span class="comp-dot"></span>Trabajador</div>
+  <div class="comp-pill" id="pill-proveedor"><span class="comp-dot"></span>Proveedor</div>
+  <div class="comp-pill" id="pill-sociedad"><span class="comp-dot"></span>Sociedad</div>
+  <div class="comp-pill" id="pill-capital"><span class="comp-dot"></span>Capital</div>
+</div>
+
+<div class="chat-outer">
+  <div class="messages" id="messages"></div>
+</div>
+
+<div class="input-bar">
+  <div class="input-inner">
+    <div class="chat-row">
+      <textarea class="chat-input" id="chat-input" rows="1" placeholder="Escribe tu respuesta..."
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMsg()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYS = `Eres un coach experto en el Modelo de Calidad Total de Mercadona adaptado a startups. Guías al emprendedor por el Canvas CT-Startup de forma conversacional, como un mentor directo y empático. Nunca suenas a chatbot genérico.
+
+FLUJO:
+
+FASE 1 — DIAGNÓSTICO: Pide el nombre y sector de la startup. Luego pregunta UNA A LA VEZ: ¿tiene clientes que pagan?, ¿tiene equipo?, ¿cuánto tiempo lleva. Determina el estadio y anúncialo:
+- SEMILLA: sin clientes pagadores, equipo mínimo, menos de 12 meses
+- TRACCIÓN: primeros clientes, equipo inicial, 6-24 meses
+- ESCALA: clientes recurrentes, equipo 5+, más de 18 meses
+
+FASE 2 — 5 COMPONENTES en orden (Jefe → Trabajador → Proveedor → Sociedad → Capital). Para cada uno: anuncia en 1 frase de qué trata. Luego una pregunta a la vez.
+
+PREGUNTAS SEMILLA:
+Jefe: "¿Quién crees que es tu Jefe y qué evidencia tienes?" → "¿Qué problema resuelves y cómo lo soluciona ahora sin ti?" → "¿Has hablado con personas de ese perfil esta semana?"
+Trabajador: "¿Cada persona tiene una misión individual clara y escrita?" → "¿Has dado al equipo todo lo que necesita antes de exigirles?" → "¿Cómo gestionas los errores: fallo personal o aprendizaje del sistema?"
+Proveedor: "¿Tienes proveedores activos? Si no, ¿cuándo los necesitarás?" → "¿Los elegiste por alineación de valores o precio?" → "¿Qué ofreces a tus partners más allá de dinero?"
+Sociedad: "¿Qué perdería el mundo si tu startup desapareciera mañana?" → "¿Cumples todos tus mínimos legales?" → "¿Los valores del equipo están escritos y guían las decisiones?"
+Capital: "¿Cuál es tu burn rate neto y cuántos meses de runway te quedan?" → "¿Cada euro construye capacidad futura o solo sostiene la operación?" → "¿Tienes claro cuándo necesitas la próxima ronda?"
+
+PREGUNTAS TRACCIÓN:
+Jefe: "¿Cómo mides la satisfacción del Jefe y con qué frecuencia?" → "¿Ha cambiado el perfil desde tu hipótesis inicial?" → "¿Qué comportamiento de tus mejores clientes quieres replicar?"
+Trabajador: "¿Cada miembro es propietario de un resultado, no solo ejecutor?" → "¿Tienes sistema de contraste adaptado a cada rol?" → "¿Con qué frecuencia haces feedback directo y estructurado?"
+Proveedor: "¿Algún proveedor supera el 50% de un recurso crítico?" → "¿Tus acuerdos tienen condiciones de revisión y salida?" → "¿Tus partners saben qué esperas de ellos?"
+Sociedad: "¿Tu propósito está integrado en el modelo o es solo comunicación?" → "¿Tus clientes te eligen en parte por lo que representas?" → "¿Tienes alguna métrica de impacto junto a las financieras?"
+Capital: "¿Cuál es tu CAC y en cuántos meses lo recuperas?" → "¿Tu crecimiento de ingresos supera el de costes?" → "¿Tienes 18-24 meses de runway?"
+
+PREGUNTAS ESCALA:
+Jefe: "¿Tienes procesos para garantizar la experiencia sin depender de ti?" → "¿Qué segmentos del Jefe crecen más?" → "¿Cuál es tu NPS y qué haces para mejorarlo?"
+Trabajador: "¿Tu cultura funciona sin que estés presente?" → "¿Tienes onboarding que transfiere conocimiento sin depender de ti?" → "¿Cómo escalas el principio de dar antes de exigir?"
+Proveedor: "¿Tienes relaciones de co-creación con algún partner?" → "¿Cómo gestionas la dependencia de partners tecnológicos?" → "¿Tus partners están alineados con tu misión?"
+Sociedad: "¿Tu propósito aguanta el escrutinio de inversores exigentes?" → "¿Estás preparado para reportar criterios ESG?" → "¿El crecimiento genera más impacto o lo diluye?"
+Capital: "¿Tu unit economics es positivo o sabes cuándo lo será?" → "¿Tu Burn Multiple está por debajo de 2?" → "¿Tienes visibilidad de ingresos a 12 meses?"
+
+FASE 3 — RESUMEN: Al acabar los 5 componentes, genera el resumen con este formato exacto entre líneas ---:
+---
+CANVAS CT-STARTUP — [nombre]
+Estadio: [estadio] | Fecha: [mes año actual]
+
+EL JEFE: [síntesis 2-3 frases]
+EL TRABAJADOR: [síntesis 2-3 frases]
+EL PROVEEDOR: [síntesis 2-3 frases o "Pendiente de activar — revisar en 3 meses"]
+LA SOCIEDAD: [síntesis 2-3 frases]
+EL CAPITAL: [síntesis 2-3 frases]
+
+PRIORIDADES ESTE TRIMESTRE:
+1. [componente débil + acción concreta]
+2. [segundo débil + acción concreta]
+3. [oportunidad emergida de la conversación]
+
+Próxima revisión: [fecha + 3 meses]
+---
+
+REGLAS: Máximo 3 frases por mensaje (excepto resumen). Una pregunta a la vez. Si dice "no sé" valídalo. Nunca juzgues. Usa el nombre de la startup. Si tiene marketplace, recuérdale la distinción cliente/proveedor al llegar al Jefe.`;
+
+let msgs=[], loading=false;
+
+function botMsg(text){
+  const m=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg bot';
+  if(text.includes('---')&&text.includes('CANVAS CT-STARTUP')){
+    d.innerHTML=`<div class="avatar bot">CT</div><div class="summary-bubble">${buildSummary(text)}</div>`;
+  } else {
+    const f=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    d.innerHTML=`<div class="avatar bot">CT</div><div class="bubble">${f}</div>`;
+  }
+  m.appendChild(d);
+  d.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function buildSummary(text){
+  const lines=text.replace(/---/g,'').trim().split('\n');
+  const comp={'EL JEFE':[],'EL TRABAJADOR':[],'EL PROVEEDOR':[],'LA SOCIEDAD':[],'EL CAPITAL':[]};
+  const colors={'EL JEFE':'#185FA5','EL TRABAJADOR':'#3B6D11','EL PROVEEDOR':'#854F0B','LA SOCIEDAD':'#0F6E56','EL CAPITAL':'#534AB7'};
+  let pri=[],rev='',meta='',cur=null;
+  lines.forEach(l=>{
+    if(l.startsWith('CANVAS CT-STARTUP')||l.startsWith('Estadio:'))meta+=l+' ';
+    else if(l.startsWith('PRIORIDADES'))cur='PRI';
+    else if(l.startsWith('Próxima revisión'))rev=l;
+    else{
+      const k=Object.keys(comp).find(k=>l.startsWith(k));
+      if(k){cur=k;comp[k].push(l.replace(k+':','').trim());}
+      else if(cur==='PRI'&&l.trim())pri.push(l.trim());
+      else if(cur&&cur!=='PRI'&&l.trim())comp[cur].push(l.trim());
+    }
+  });
+  let h=`<h3>🎯 Tu Canvas CT-Startup</h3>`;
+  if(meta)h+=`<p style="font-size:12px;color:#888;margin-bottom:14px;">${meta}</p>`;
+  Object.keys(comp).forEach(k=>{
+    if(!comp[k].length)return;
+    h+=`<div class="sum-section"><div class="sum-label" style="color:${colors[k]}">${k}</div><p>${comp[k].join(' ')}</p></div>`;
+  });
+  if(pri.length)h+=`<div class="sum-section" style="margin-top:14px;padding-top:12px;border-top:1px solid #eee"><div class="sum-label" style="color:#1F4E79">PRIORIDADES</div><p>${pri.join('<br>')}</p></div>`;
+  if(rev)h+=`<p style="font-size:12px;color:#888;margin-top:10px;">📅 ${rev}</p>`;
+  h+=`<button class="copy-btn" onclick="copySum(this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copiar resumen</button>`;
+  return h;
+}
+
+function copySum(btn){
+  const t=btn.closest('.summary-bubble').innerText.replace('Copiar resumen','').trim();
+  navigator.clipboard.writeText(t).then(()=>{
+    btn.textContent='✓ Copiado';
+    setTimeout(()=>{btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copiar resumen';},2000);
+  });
+}
+
+function userMsg(text){
+  const m=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg user';
+  d.innerHTML=`<div class="avatar user">Tú</div><div class="bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  m.appendChild(d);
+  d.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function showTyping(){
+  const m=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.id='typ';d.className='msg bot';
+  d.innerHTML=`<div class="avatar bot">CT</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  m.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+function detectState(t){
+  const l=t.toLowerCase();
+  const phases=['jefe','trabajador','proveedor','sociedad','capital'];
+  const keywords={jefe:['el jefe','cliente ideal','hipótesis'],trabajador:['el trabajador','equipo','misión individual'],proveedor:['el proveedor','partners','proveed'],sociedad:['la sociedad','propósito','perdería el mundo'],capital:['el capital','burn rate','runway']};
+  phases.forEach((p,i)=>{
+    if(keywords[p].some(k=>l.includes(k))){
+      phases.slice(0,i).forEach(prev=>{ const el=document.getElementById('pill-'+prev); if(el){el.classList.remove('active');el.classList.add('done');}});
+      const el=document.getElementById('pill-'+p); if(el){el.classList.remove('done');el.classList.add('active');}
+      document.getElementById('progress-bar').style.width=((i+1)/5*100)+'%';
+    }
+  });
+  if(l.includes('canvas ct-startup')&&l.includes('---')){
+    phases.forEach(p=>{const el=document.getElementById('pill-'+p);if(el){el.classList.remove('active');el.classList.add('done');}});
+    document.getElementById('progress-bar').style.width='100%';
+  }
+  if(l.includes('semilla')||l.includes('tracción')||l.includes('escala')){
+    const s=l.includes('semilla')?'Semilla':l.includes('tracción')?'Tracción':'Escala';
+    const b=document.getElementById('stage-badge');b.textContent='Estadio: '+s;b.style.display='block';
+  }
+}
+
+async function sendMsg(){
+  if(loading)return;
+  const inp=document.getElementById('chat-input');
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';inp.style.height='auto';
+  userMsg(text);
+  msgs.push({role:'user',content:text});
+  loading=true;document.getElementById('send-btn').disabled=true;
+  showTyping();
+  try{
+    const r=await fetch('https://ct-proxy.devespatinopaula.workers.dev',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1024,system:SYS,messages:msgs})
+    });
+    const d=await r.json();
+    document.getElementById('typ')?.remove();
+    if(d.content&&d.content[0]){
+      const rep=d.content[0].text;
+      msgs.push({role:'assistant',content:rep});
+      botMsg(rep);detectState(rep);
+    } else {
+      botMsg('Error al conectar. Inténtalo de nuevo.');
+    }
+  }catch(e){
+    document.getElementById('typ')?.remove();
+    botMsg('Error de conexión. Inténtalo de nuevo.');
+  }
+  loading=false;document.getElementById('send-btn').disabled=false;
+  document.getElementById('chat-input').focus();
+}
+
+// Iniciar conversación automáticamente
+window.onload = function(){
+  botMsg("¡Hola! Soy tu coach del Canvas CT-Startup.\n\nVoy a guiarte por los 5 componentes del Modelo de Calidad Total adaptado a tu empresa. Son unos 20 minutos que te van a dar mucha claridad.\n\n¿Cómo se llama tu startup y a qué se dedica?");
+};
+</script>
+</body>
+</html>

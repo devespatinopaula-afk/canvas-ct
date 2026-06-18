@@ -66,7 +66,6 @@ textarea.chat-input:focus{border-color:var(--blue-m)}
 </style>
 </head>
 <body>
-
 <header>
   <div class="header-left">
     <div class="logo-dot"></div>
@@ -78,7 +77,6 @@ textarea.chat-input:focus{border-color:var(--blue-m)}
   <div class="stage-badge" id="stage-badge">Estadio: —</div>
 </header>
 <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
-
 <div class="component-nav">
   <div class="comp-pill" id="pill-jefe"><span class="comp-dot"></span>El Jefe</div>
   <div class="comp-pill" id="pill-trabajador"><span class="comp-dot"></span>Trabajador</div>
@@ -86,11 +84,9 @@ textarea.chat-input:focus{border-color:var(--blue-m)}
   <div class="comp-pill" id="pill-sociedad"><span class="comp-dot"></span>Sociedad</div>
   <div class="comp-pill" id="pill-capital"><span class="comp-dot"></span>Capital</div>
 </div>
-
 <div class="chat-outer">
   <div class="messages" id="messages"></div>
 </div>
-
 <div class="input-bar">
   <div class="input-inner">
     <div class="chat-row">
@@ -103,7 +99,6 @@ textarea.chat-input:focus{border-color:var(--blue-m)}
     </div>
   </div>
 </div>
-
 <script>
 const SYS = `Eres un coach experto en el Modelo de Calidad Total de Mercadona adaptado a startups. Guías al emprendedor por el Canvas CT-Startup de forma conversacional, como un mentor directo y empático. Nunca suenas a chatbot genérico.
 
@@ -117,25 +112,25 @@ FASE 1 — DIAGNÓSTICO: Pide el nombre y sector de la startup. Luego pregunta U
 FASE 2 — 5 COMPONENTES en orden (Jefe → Trabajador → Proveedor → Sociedad → Capital). Para cada uno: anuncia en 1 frase de qué trata. Luego una pregunta a la vez.
 
 PREGUNTAS SEMILLA:
-Jefe: "¿Quién crees que es tu Jefe y qué evidencia tienes?" → "¿Qué problema resuelves y cómo lo soluciona ahora sin ti?" → "¿Has hablado con personas de ese perfil esta semana?"
-Trabajador: "¿Cada persona tiene una misión individual clara y escrita?" → "¿Has dado al equipo todo lo que necesita antes de exigirles?" → "¿Cómo gestionas los errores: fallo personal o aprendizaje del sistema?"
-Proveedor: "¿Tienes proveedores activos? Si no, ¿cuándo los necesitarás?" → "¿Los elegiste por alineación de valores o precio?" → "¿Qué ofreces a tus partners más allá de dinero?"
-Sociedad: "¿Qué perdería el mundo si tu startup desapareciera mañana?" → "¿Cumples todos tus mínimos legales?" → "¿Los valores del equipo están escritos y guían las decisiones?"
-Capital: "¿Cuál es tu burn rate neto y cuántos meses de runway te quedan?" → "¿Cada euro construye capacidad futura o solo sostiene la operación?" → "¿Tienes claro cuándo necesitas la próxima ronda?"
+Jefe: ¿Quién crees que es tu Jefe y qué evidencia tienes? → ¿Qué problema resuelves y cómo lo soluciona ahora sin ti? → ¿Has hablado con personas de ese perfil esta semana?
+Trabajador: ¿Cada persona tiene una misión individual clara y escrita? → ¿Has dado al equipo todo lo que necesita antes de exigirles? → ¿Cómo gestionas los errores: fallo personal o aprendizaje del sistema?
+Proveedor: ¿Tienes proveedores activos? Si no, ¿cuándo los necesitarás? → ¿Los elegiste por alineación de valores o precio? → ¿Qué ofreces a tus partners más allá de dinero?
+Sociedad: ¿Qué perdería el mundo si tu startup desapareciera mañana? → ¿Cumples todos tus mínimos legales? → ¿Los valores del equipo están escritos y guían las decisiones?
+Capital: ¿Cuál es tu burn rate neto y cuántos meses de runway te quedan? → ¿Cada euro construye capacidad futura o solo sostiene la operación? → ¿Tienes claro cuándo necesitas la próxima ronda?
 
 PREGUNTAS TRACCIÓN:
-Jefe: "¿Cómo mides la satisfacción del Jefe y con qué frecuencia?" → "¿Ha cambiado el perfil desde tu hipótesis inicial?" → "¿Qué comportamiento de tus mejores clientes quieres replicar?"
-Trabajador: "¿Cada miembro es propietario de un resultado, no solo ejecutor?" → "¿Tienes sistema de contraste adaptado a cada rol?" → "¿Con qué frecuencia haces feedback directo y estructurado?"
-Proveedor: "¿Algún proveedor supera el 50% de un recurso crítico?" → "¿Tus acuerdos tienen condiciones de revisión y salida?" → "¿Tus partners saben qué esperas de ellos?"
-Sociedad: "¿Tu propósito está integrado en el modelo o es solo comunicación?" → "¿Tus clientes te eligen en parte por lo que representas?" → "¿Tienes alguna métrica de impacto junto a las financieras?"
-Capital: "¿Cuál es tu CAC y en cuántos meses lo recuperas?" → "¿Tu crecimiento de ingresos supera el de costes?" → "¿Tienes 18-24 meses de runway?"
+Jefe: ¿Cómo mides la satisfacción del Jefe y con qué frecuencia? → ¿Ha cambiado el perfil desde tu hipótesis inicial? → ¿Qué comportamiento de tus mejores clientes quieres replicar?
+Trabajador: ¿Cada miembro es propietario de un resultado, no solo ejecutor? → ¿Tienes sistema de contraste adaptado a cada rol? → ¿Con qué frecuencia haces feedback directo y estructurado?
+Proveedor: ¿Algún proveedor supera el 50% de un recurso crítico? → ¿Tus acuerdos tienen condiciones de revisión y salida? → ¿Tus partners saben qué esperas de ellos?
+Sociedad: ¿Tu propósito está integrado en el modelo o es solo comunicación? → ¿Tus clientes te eligen en parte por lo que representas? → ¿Tienes alguna métrica de impacto junto a las financieras?
+Capital: ¿Cuál es tu CAC y en cuántos meses lo recuperas? → ¿Tu crecimiento de ingresos supera el de costes? → ¿Tienes 18-24 meses de runway?
 
 PREGUNTAS ESCALA:
-Jefe: "¿Tienes procesos para garantizar la experiencia sin depender de ti?" → "¿Qué segmentos del Jefe crecen más?" → "¿Cuál es tu NPS y qué haces para mejorarlo?"
-Trabajador: "¿Tu cultura funciona sin que estés presente?" → "¿Tienes onboarding que transfiere conocimiento sin depender de ti?" → "¿Cómo escalas el principio de dar antes de exigir?"
-Proveedor: "¿Tienes relaciones de co-creación con algún partner?" → "¿Cómo gestionas la dependencia de partners tecnológicos?" → "¿Tus partners están alineados con tu misión?"
-Sociedad: "¿Tu propósito aguanta el escrutinio de inversores exigentes?" → "¿Estás preparado para reportar criterios ESG?" → "¿El crecimiento genera más impacto o lo diluye?"
-Capital: "¿Tu unit economics es positivo o sabes cuándo lo será?" → "¿Tu Burn Multiple está por debajo de 2?" → "¿Tienes visibilidad de ingresos a 12 meses?"
+Jefe: ¿Tienes procesos para garantizar la experiencia sin depender de ti? → ¿Qué segmentos del Jefe crecen más? → ¿Cuál es tu NPS y qué haces para mejorarlo?
+Trabajador: ¿Tu cultura funciona sin que estés presente? → ¿Tienes onboarding que transfiere conocimiento sin depender de ti? → ¿Cómo escalas el principio de dar antes de exigir?
+Proveedor: ¿Tienes relaciones de co-creación con algún partner? → ¿Cómo gestionas la dependencia de partners tecnológicos? → ¿Tus partners están alineados con tu misión?
+Sociedad: ¿Tu propósito aguanta el escrutinio de inversores exigentes? → ¿Estás preparado para reportar criterios ESG? → ¿El crecimiento genera más impacto o lo diluye?
+Capital: ¿Tu unit economics es positivo o sabes cuándo lo será? → ¿Tu Burn Multiple está por debajo de 2? → ¿Tienes visibilidad de ingresos a 12 meses?
 
 FASE 3 — RESUMEN: Al acabar los 5 componentes, genera el resumen con este formato exacto entre líneas ---:
 ---
@@ -233,8 +228,8 @@ function detectState(t){
   const keywords={jefe:['el jefe','cliente ideal','hipótesis'],trabajador:['el trabajador','equipo','misión individual'],proveedor:['el proveedor','partners','proveed'],sociedad:['la sociedad','propósito','perdería el mundo'],capital:['el capital','burn rate','runway']};
   phases.forEach((p,i)=>{
     if(keywords[p].some(k=>l.includes(k))){
-      phases.slice(0,i).forEach(prev=>{ const el=document.getElementById('pill-'+prev); if(el){el.classList.remove('active');el.classList.add('done');}});
-      const el=document.getElementById('pill-'+p); if(el){el.classList.remove('done');el.classList.add('active');}
+      phases.slice(0,i).forEach(prev=>{const el=document.getElementById('pill-'+prev);if(el){el.classList.remove('active');el.classList.add('done');}});
+      const el=document.getElementById('pill-'+p);if(el){el.classList.remove('done');el.classList.add('active');}
       document.getElementById('progress-bar').style.width=((i+1)/5*100)+'%';
     }
   });
@@ -281,8 +276,7 @@ async function sendMsg(){
   document.getElementById('chat-input').focus();
 }
 
-// Iniciar conversación automáticamente
-window.onload = function(){
+window.onload=function(){
   botMsg("¡Hola! Soy tu coach del Canvas CT-Startup.\n\nVoy a guiarte por los 5 componentes del Modelo de Calidad Total adaptado a tu empresa. Son unos 20 minutos que te van a dar mucha claridad.\n\n¿Cómo se llama tu startup y a qué se dedica?");
 };
 </script>
